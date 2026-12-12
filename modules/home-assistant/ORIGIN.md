@@ -6,9 +6,8 @@ internal network with a fixed address and on the egress network to reach devices
 discovery of devices on the local network is therefore not available; devices are added by address).
 
 The assistant uses Home Assistant's own MCP server through its **Device control** URL (`/api/mcp/assist`): it only
-sees and controls the entities exposed to voice assistants, chosen in Home Assistant. Reading states and turning
-things on or off are on the decision allow-list (judged); broadcasting, cancelling timers and removing items always
-ask. Who gets the connection is chosen when it is added in Open WebUI.
+sees and controls the entities exposed to voice assistants, chosen in Home Assistant. Its tools are judged by the
+decision model; broadcasting on speakers and removing items always ask. Who gets the connection is chosen when it is added in Open WebUI.
 
 Setup, once:
 1. Open the interface: expose `http://<core network>.90:8123` through your reverse proxy, tunnel or VPN; create the

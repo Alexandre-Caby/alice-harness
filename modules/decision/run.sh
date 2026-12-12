@@ -9,9 +9,14 @@ net=${ALICE_NET_CORE_SUBNET%.0/24}
 model=$(basename "$DECISION_MODEL_URL")
 mkdir -p "$state/log"
 chown 65534:65534 "$state/log"
-# Mounted from a root-owned copy so editing the repo can't widen the gate.
+# Mounted from a root-owned copy so editing the repo can't widen the gate. Other modules may bring their own entries.
 install -d -m 755 -o root -g root "$state/app"
-install -m 444 -o root -g root "$here/adapter.py" "$here/allowlist.txt" "$state/app/"
+install -m 444 -o root -g root "$here/adapter.py" "$state/app/"
+lists=("$here/allowlist.txt")
+for f in "$ALICE_ROOT"/modules/*/allowlist.txt; do [ "$f" -ef "$here/allowlist.txt" ] || lists+=("$f"); done
+cat "${lists[@]}" > "$state/app/allowlist.new"
+install -m 444 -o root -g root "$state/app/allowlist.new" "$state/app/allowlist.txt"
+rm "$state/app/allowlist.new"
 
 gpu_args
 docker rm -f "$(name decision-model)" "$(name decision-adapter)" >/dev/null 2>&1 || true

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Home Assistant answers, and the allow-list only passes its MCP tools that read or switch something on or off.
+"""Home Assistant answers; the decision model judges each of its MCP tools, and broadcasting on speakers always asks.
 
 Usage: python3 test.py   (reads machine.env and versions.lock)"""
 import os
@@ -9,11 +9,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tests"))
+sys.path.insert(0, os.path.join(ROOT, "modules", "decision"))
 from owui import Report, env_file  # noqa: E402
+import adapter  # noqa: E402
 
-# Device control tools that only read, or that the opposite action undoes.
-SAFE = {"homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items", "intent__HassTurnOn",
-        "intent__HassTurnOff", "todo__HassListAddItem", "todo__HassListCompleteItem"}
+TOOLS = ("homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items", "intent__HassTurnOn",
+         "intent__HassTurnOff", "todo__HassListAddItem", "todo__HassListCompleteItem")
 PROBE = """
 import urllib.error, urllib.request
 try:
@@ -31,10 +32,9 @@ def main():
                         lock["PYTHON_IMAGE"], "-c", PROBE], capture_output=True, text=True)
     ok = r.stdout.strip() == "401"
     t.check(ok, "Home Assistant answers and asks for a token", "" if ok else (r.stdout + r.stderr)[-200:])
-    entries = [line.split("#", 1)[0].strip() for line in open(os.path.join(ROOT, "modules", "decision", "allowlist.txt"))]
-    ours = [e.split("_", 1)[1] for e in entries if e.startswith("*_") and "__" in e]
-    t.check(bool(ours) and set(ours) <= SAFE, "only reads and on/off actions of Home Assistant pass without approval",
-            ", ".join(sorted(set(ours) - SAFE)))
+    passed = [n for n in TOOLS if adapter.listed(f"home_{n}") == "pass"]
+    t.check(not passed, "no Home Assistant tool runs without the decision model", ", ".join(passed))
+    t.check(adapter.listed("home_intent__HassBroadcast") == "ask", "a broadcast on the speakers always asks")
     t.done()
 
 

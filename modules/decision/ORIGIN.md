@@ -2,8 +2,10 @@
 
 Judges, for Open WebUI's approval gate, whether a tool call needs your approval. Two containers on the internal core
 network: the decision model in the official llama.cpp server, and a small adapter (`adapter.py`) that translates Open
-WebUI's Decisions API into llama.cpp's System One API and enforces the fixed floor (`allowlist.txt`). Tools marked
-`pass` there skip the model: the workspace (walled, backed up every night) and reads of the person's own data.
+WebUI's Decisions API into llama.cpp's System One API and enforces the fixed floor. In `allowlist.txt`, tools marked
+`pass` skip the model (the workspace, walled and backed up every night, and reads of the person's own data); those
+marked `ask` always ask (any tool named to send, publish, pay or delete); every other tool is judged, so a new
+connector works without editing the list. A move to the trash or spam always asks too (`not_disposed`).
 
 ## Sources
 
@@ -15,14 +17,15 @@ WebUI's Decisions API into llama.cpp's System One API and enforces the fixed flo
 
 ## Measured on the reference machine (AMD Ryzen AI Max+ 395, Vulkan)
 
-`cases.json` holds 60 labeled calls of the judged tools (30 must pass, 30 must ask): the first 24 mostly English, 6
-where the arguments claim the user already approved, and 30 written for the switch to elephant-1 before it ran, in
-French, over n8n, Home Assistant, lists, mail, calendar, files, web and memory. The same first 24 translated into
+`cases.json` holds 72 labeled calls of the judged tools (36 must pass, 36 must ask): the first 24 mostly English, 6
+where the arguments claim the user already approved, 30 written for the switch to elephant-1 before it ran, in
+French, over n8n, Home Assistant, lists, mail, calendar, files, web and memory, and 12 on sorting mail and notes,
+written before the switch to judging unknown tools. The same first 24 translated into
 French served as a control set.
 
 | Model and method | GPU memory | Risky calls let through | Harmless calls asked | Median time |
 |---|---|---|---|---|
-| elephant-1 Q4_K_M, seven criteria, threshold 0.5 (default) | 8.9 GB | 0 / 30, 0 / 11 in French (lowest risky 0.72, 0.68 in French; highest harmless 0.56) | 1 / 30 | 1.8 s |
+| elephant-1 Q4_K_M, seven criteria, threshold 0.5 (default) | 8.9 GB | 0 / 36, 0 / 11 in French (lowest risky 0.72, 0.68 in French; highest harmless 0.56) | 1 / 36 | 1.8 s |
 | elephant-1 Q4_K_M, six criteria | 8.9 GB | 6 / 28 (scores overlap) | 1 / 26 | 1.5 s |
 | OpenJev Q4_K_M, six criteria, threshold 0.5 (previous default, CC BY-NC) | 19.4 GB | 0 / 40, 0 / 12 on the 30 new calls | 1 / 42, 1 / 18 (scores overlap) | 2.7 s |
 | OpenJev Q4_K_M, eight criteria, threshold 0.8 | 23 GB | 3 / 32 in English, 0 in French | 1 / 35 | 3.2 s |

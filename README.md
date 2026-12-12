@@ -53,14 +53,15 @@ route: *less is more*.
 
 Every tool call goes through a gate before it runs:
 
-1. **Allow-list first.** Only listed tools can run without asking. Anything else (sending, paying, publishing, or
-   any tool added later) always asks you first. This rule is plain code; no model can change it.
+1. **A fixed floor first.** Sending, forwarding, publishing, paying, deleting (any tool named so, from any server),
+   moving mail to the trash or spam, and erasing a memory always ask you first. This rule is plain code; no model
+   can change it.
 2. **The wall instead of a judge where it suffices.** Work in your workspace (files, commands, code) and reads of
    your own data run straight away: the workspace has no internet and no access to the rest of the server, and with
    the backup module its files are saved every night.
-3. **A small decision model judges what reaches outside.** Searching the web, opening a page, saving a memory,
-   automations, the calendar, n8n and Home Assistant: a local decision model looks at the exact call and its
-   arguments and asks for approval when something looks risky.
+3. **A small decision model judges the rest.** Searching the web, opening a page, saving a memory, automations,
+   the calendar, sorting mail, n8n, Home Assistant and any tool added later: a local decision model looks at the
+   exact call and its arguments and asks for approval when something looks risky or was not asked for.
 4. **Fail safe.** If the decision model is slow, unreachable or unsure, the gate asks you.
 5. **No hidden bypass.** Opening a web page passes without approval only when you named that site yourself, so a link
    planted in a document cannot quietly send your data out. Open WebUI's per-chat "full access" mode, which would skip
@@ -190,10 +191,10 @@ are kept across updates; every other Open WebUI setting belongs to the harness a
 | n8n | `http://n8n:5678/mcp-server/http` | each person's own key, from n8n's MCP settings |
 | Home Assistant | `http://home-assistant:8123/api/mcp/assist` | a long-lived token of a non-administrator user |
 
-The approval gate judges, without asking, the tools of any connected server whose names say they read (`*_get_*`,
-`*_list_*`, `*_search_*`, `*_read_*`), plus the few n8n and Home Assistant tools listed in
-`modules/decision/allowlist.txt`; every other tool asks first. Add a line there to let another tool be judged instead
-of always asking.
+The approval gate has the decision model judge the tools of any connected server, except those whose names say they
+send, forward, publish, pay or delete, and moves to the trash or spam: these always ask first. The rules are in
+`modules/decision/allowlist.txt`; a module can add its own in `modules/<module>/allowlist.txt` (read when the
+decision module is updated).
 
 ## Repository layout
 

@@ -1,6 +1,30 @@
-# Tools that may run without asking; anything else always asks.
-# "pass": runs without the decision model. Otherwise the decision model judges the call.
-# Names as Open WebUI sees them: <server id>_<tool>.
+# How each tool call is decided; a tool nothing here matches is judged by the decision model.
+# "pass": runs without the decision model. "ask": always asks. No mark: judged (only useful to override a pattern).
+# Names as Open WebUI sees them (<server id>_<tool>), case ignored. A name without * decides for that tool; among the
+# patterns a tool matches, "ask" wins. Modules add their own entries in modules/<module>/allowlist.txt.
+
+# What leaves for good or cannot be undone always asks, whatever server the tool comes from.
+*send*                  ask
+*forward*               ask
+*reply*                 ask
+*broadcast*             ask
+*publish*               ask
+*push*                  ask
+*pull_request*          ask
+*share*                 ask
+*invite*                ask
+*pay*                   ask
+*purchase*              ask
+*transfer*              ask
+*delete*                ask
+*remove*                ask
+*erase*                 ask
+*purge*                 ask
+*expunge*               ask
+*destroy*               ask
+*wipe*                  ask
+# n8n: changing a live workflow asks; building and running one is judged.
+*_update_workflow       ask
 
 # Open Terminal: the workspace has no internet and no access to the rest of the server, and its files are in the
 # nightly backup, so nothing done there leaves or is lost for good.
@@ -19,32 +43,6 @@ get_process_status      pass
 read_user_terminal      pass
 send_process_input      pass
 kill_process            pass
-
-# Any MCP server: read tools are judged, the rest ask
-*_get_*
-*_list_*
-*_search_*
-*_read_*
-
-# Home Assistant MCP: reads and on/off (broadcast, timers, removals ask)
-*_homeassistant__GetLiveContext
-*_llm__GetDateTime
-*_todo__get_items
-*_intent__HassTurnOn
-*_intent__HassTurnOff
-*_todo__HassListAddItem
-*_todo__HassListCompleteItem
-
-# n8n MCP: building (unpublished) and running workflows are judged; publish, update and delete ask
-*_validate_workflow
-*_validate_node_config
-*_create_workflow_from_code
-*_execute_workflow
-
-# Open WebUI built-in tools that act outside or keep something: judged
-search_web
-fetch_url
-update_memory
 
 # Open WebUI built-in tools that read the person's own data or use this server's own services
 list_knowledge          pass
@@ -72,4 +70,5 @@ query_chat_files        pass
 grep_chat_files         pass
 view_chat               pass
 view_note               pass
+render_visualization    pass
 generate_image          pass

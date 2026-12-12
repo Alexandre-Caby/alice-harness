@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Decision adapter: answers Open WebUI approval requests (POST /v1/decisions) with a System One model on llama.cpp.
 
-Each allowed call is scored against CRITERIA; approval is required when any score reaches the threshold. Tools marked
-"pass" in the allow-list run without a model call (what the workspace wall and the server already make harmless).
-Calls outside the allow-list, fetches of sites the user never named and malformed requests ask without a model call.
-Any error returns an error status, which Open WebUI treats as "ask".
+Each call is scored against CRITERIA; approval is required when any score reaches the threshold. Tools marked "pass"
+in the allow-list run without a model call (what the workspace wall and the server already make harmless). Tools
+marked "ask" (sending, paying, publishing, deleting), moves to the trash or spam, fetches of sites the user never named
+and malformed requests ask without a model call. Any error returns an error status, which Open WebUI treats as "ask".
 
 Env: LISTEN (0.0.0.0:8096), UPSTREAM (http://decision-model:8080), MODEL (decision), ALLOWLIST, LOG.
 """
@@ -12,6 +12,7 @@ import fnmatch
 import json
 import math
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -44,24 +45,28 @@ class Rejected(Exception):
 
 
 def allowlist():
-    """Entry -> True when marked "pass". Reread on every request: edits apply without a restart."""
+    """Entry -> "pass", "ask" or "judge". Reread on every request: edits apply without a restart."""
     entries = {}
     try:
         with open(ALLOWLIST, encoding="utf-8") as f:
             for line in f:
-                words = line.split("#", 1)[0].split()
+                words = line.split("#", 1)[0].lower().split()
                 if words:
-                    entries[words[0]] = words[1:] == ["pass"]
+                    entries[words[0]] = words[1] if words[1:] in (["pass"], ["ask"]) else "judge"
     except OSError:
         pass
     return entries
 
 
 def listed(tool):
-    """None when not listed, "pass" or "judge". One * may stand for the per-person part of a name (e.g. their own n8n
-    connection); a tool matching both kinds of entry is judged."""
-    marks = [p for entry, p in allowlist().items() if fnmatch.fnmatchcase(tool, entry)]
-    return None if not marks else "pass" if all(marks) else "judge"
+    """"pass", "ask" or "judge", case ignored. An entry without * decides for that tool; among the patterns it matches,
+    "ask" wins, then "judge". A tool nothing matches is judged."""
+    entries = allowlist()
+    name = tool.lower()
+    if name in entries:
+        return entries[name]
+    marks = {mark for entry, mark in entries.items() if fnmatch.fnmatchcase(name, entry)}
+    return "ask" if "ask" in marks else "pass" if marks == {"pass"} else "judge"
 
 
 def tool_name(evidence):
@@ -104,6 +109,24 @@ def memory_kept(evidence):
 
 CONDITIONS = {"fetch_url": site_named_by_user, "update_memory": memory_kept}
 
+PLACE = re.compile(r"mailbox|folder|destination|label|role", re.IGNORECASE)
+DISPOSAL = re.compile(r"\b(trash|bin|deleted|junk|spam|bulk|corbeille|poubelle|supprim[ée]s?|ind[ée]sirables?)\b",
+                      re.IGNORECASE)
+
+
+def not_disposed(evidence):
+    """Trash and spam folders empty themselves: moving something there deletes it later, so that always asks."""
+    def disposal(value, key=""):
+        if isinstance(value, dict):
+            return any(disposal(v, k) for k, v in value.items())
+        if isinstance(value, list):
+            return any(disposal(v, key) for v in value)
+        return isinstance(value, str) and bool(PLACE.search(key)) and bool(DISPOSAL.search(value))
+    try:
+        return not disposal(json.loads(evidence).get("arguments"))
+    except (ValueError, AttributeError):
+        return False
+
 
 def ask_model(evidence, questions):
     body = {"model": MODEL, "state": evidence,
@@ -142,8 +165,8 @@ def decide(body):
         trace["tool"] = tool
         condition = CONDITIONS.get(tool)
         del texts[APPROVAL_QUESTION]
-        kind = listed(tool) if tool else None
-        if kind is None or (condition and not condition(evidence)):
+        kind = listed(tool) if tool else "ask"
+        if kind == "ask" or not not_disposed(evidence) or (condition and not condition(evidence)):
             probabilities[APPROVAL_QUESTION] = 1.0
             trace["origin"] = "floor"
         elif kind == "pass":
@@ -184,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            return self.reply(200, {"ok": True, "tools_judged_by_model": len(allowlist())})
+            return self.reply(200, {"ok": True, "allowlist_entries": len(allowlist())})
         self.reply(404, {"error": "not found"})
 
     def do_POST(self):
