@@ -13,7 +13,7 @@ the tests, which join it with temporary accounts.
 
 | Part | Source | License |
 |---|---|---|
-| Open Terminal 0.17.8 (image pinned by digest in `versions.lock`) | [open-webui/open-terminal](https://github.com/open-webui/open-terminal) | MIT |
+| Open Terminal (image pinned by digest in `versions.lock`) | [open-webui/open-terminal](https://github.com/open-webui/open-terminal) | MIT |
 | Rust, pytest | Debian packages, PyPI (`Dockerfile`) | MIT / Apache-2.0 |
 | Sandbox | [gVisor](https://github.com/google/gvisor) | Apache-2.0 |
 | Glue | `connections.py`, `run.sh`, this repository | MIT |

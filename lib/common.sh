@@ -71,6 +71,12 @@ fetch() {
   mv "$dest.part" "$dest"
 }
 
+# The speech engine shared by the stt and tts modules.
+build_crispasr() {
+  docker build -q -t "$(name crispasr):local" --build-arg CRISPASR_COMMIT="$CRISPASR_COMMIT" --build-arg UBUNTU_IMAGE="$UBUNTU_IMAGE" \
+    --build-arg BACKEND="$ALICE_BACKEND" "$ALICE_ROOT/lib/crispasr" >/dev/null
+}
+
 # Sets GPU to the docker run arguments that give a container the GPU.
 gpu_args() {
   case "$ALICE_BACKEND" in

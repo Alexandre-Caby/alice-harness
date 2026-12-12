@@ -29,13 +29,17 @@ def render(path=""):
 
 
 def presets(spec):
-    """'id=model|Name' or 'id=model|Name|think=off', separated by ';' -> [(id, model, name, think)]."""
+    """'id=model|Name' or 'id=model|Name|think=LEVEL', separated by ';' -> [(id, model, name, think)].
+
+    think is True (the model's default), False (think=off) or the level, e.g. "low", "high" or "xhigh"."""
     out = []
     for item in filter(None, (s.strip() for s in spec.split(";"))):
         ident, rest = item.split("=", 1)
         base, _, rest = rest.partition("|")
         label, _, option = rest.partition("|")
-        out.append((ident.strip(), base.strip(), label.strip() or ident.strip(), option.strip() != "think=off"))
+        level = option.strip().removeprefix("think=") if option.strip().startswith("think=") else ""
+        think = False if level == "off" else level or True
+        out.append((ident.strip(), base.strip(), label.strip() or ident.strip(), think))
     return out
 
 
@@ -56,8 +60,10 @@ def main():
         body = {"id": ident, "base_model_id": base, "name": label, "is_active": True,
                 "meta": {"capabilities": {"file_upload": True, "web_search": True,
                                                            "image_generation": "images" in os.environ.get("ALICE_MODULES", "").split(),
-                                                           "citations": True, "status_updates": True, "builtin_tools": True}},
-                "params": {"system": soul, "function_calling": "native", **({} if think else {"think": False})},
+                                                           "citations": True, "status_updates": True, "builtin_tools": True},
+                         # Otherwise the search switch is off in every new chat and after a reload, and the tool is gone.
+                         "defaultFeatureIds": ["web_search"]},
+                "params": {"system": soul, "function_calling": "native", **({} if think is True else {"think": think})},
                 "access_grants": everyone}
         try:
             admin.call(f"/api/v1/models/model?id={urllib.parse.quote(ident, safe='')}")

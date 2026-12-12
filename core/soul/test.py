@@ -27,7 +27,9 @@ def main():
             t.check(system == expected, f"preset '{ident}' carries the current soul")
             t.check(model.get("base_model_id") == base, f"preset '{ident}' runs on {base}")
             t.check((model.get("params") or {}).get("think", True) == think,
-                    f"preset '{ident}' {'thinks' if think else 'answers without thinking first'}")
+                    f"preset '{ident}' " + ("answers without thinking first" if think is False else f"thinks ({think})"))
+            t.check("web_search" in ((model.get("meta") or {}).get("defaultFeatureIds") or []),
+                    f"preset '{ident}' opens with web search on")
             t.check(ident in visible, f"preset '{ident}' is offered to an ordinary account")
             try:
                 r = user.client.call("/api/chat/completions", {"model": ident, "stream": False, "messages": [

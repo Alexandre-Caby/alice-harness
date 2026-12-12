@@ -80,7 +80,7 @@ class TempUser:
         if not group:
             return None
         self.admin.call(f"/api/v1/groups/id/{group['id']}/users/add", {"user_ids": [self.id]})
-        return next((t["id"] for t in self.client.call("/api/v1/terminals/")), None)
+        return next((t["id"] for t in self.client.call("/api/v1/machines/")), None)
 
     def delete(self):
         # Deleting an account only removes its chats; remove the rest first, as the user, so shared items survive.
@@ -117,7 +117,7 @@ def chat(client, model, text, params=None, features=None, tool_ids=None, termina
     if tool_ids:
         body["tool_ids"] = tool_ids
     if terminal_id:
-        body["terminal_id"] = terminal_id
+        body["machine_id"] = terminal_id
     client.call("/api/chat/completions", body, raw=True, timeout=timeout)
     start = time.monotonic()
     while time.monotonic() - start < timeout:

@@ -6,4 +6,4 @@ asks for authentication, the Android app (1.21.1 or later) can send a token in i
 
 | Part | Source | License |
 |---|---|---|
-| ntfy | [binwiederhier/ntfy](https://github.com/binwiederhier/ntfy) 2.37.2, image pinned in `versions.lock` | Apache-2.0 / GPL-2.0 |
+| ntfy | [binwiederhier/ntfy](https://github.com/binwiederhier/ntfy), image pinned in `versions.lock` | Apache-2.0 / GPL-2.0 |

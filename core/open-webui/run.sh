@@ -68,6 +68,7 @@ docker run -d --name "$container" --restart unless-stopped \
   --cap-drop ALL --security-opt no-new-privileges:true --memory 4g --pids-limit 512 \
   "${env_files[@]}" \
   -e WEBUI_NAME="$ALICE_WEBUI_NAME" -e DEFAULT_MODELS="$default_model" \
+  -e CONTEXT_COMPACTION_TOKEN_THRESHOLD="$((${ALICE_OLLAMA_CONTEXT_LENGTH:-65536} * 80 / 100))" \
   -e OLLAMA_BASE_URL="$ALICE_OLLAMA_URL" -e RAG_OLLAMA_BASE_URL="$ALICE_OLLAMA_URL" \
   -e WEBUI_SECRET_KEY -e WEBUI_ADMIN_EMAIL -e WEBUI_ADMIN_PASSWORD "${oidc[@]}" "${url[@]}" \
   -v "$state/data:/app/backend/data" \

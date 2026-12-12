@@ -8,7 +8,7 @@ import sys
 import uuid
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests"))
-from owui import ApiError, Client, Report, TempUser, settings  # noqa: E402
+from owui import ApiError, Client, Report, TempUser, env_file, settings  # noqa: E402
 
 DENIED = (401, 403, 404)
 
@@ -37,6 +37,10 @@ def main():
     t.check(features.get("enable_signup") is False, "sign-up disabled in the running settings")
     t.check(features.get("enable_channels") is not True, "channels disabled (they would force full tool access)")
     t.check(features.get("enable_web_search") is True, "web search enabled")
+    context = int(env_file("machine.env").get("ALICE_OLLAMA_CONTEXT_LENGTH") or 65536)
+    threshold = admin.call("/api/v1/chats/config").get("CONTEXT_COMPACTION_TOKEN_THRESHOLD")
+    t.check(features.get("enable_context_compaction") is True and threshold == context * 80 // 100,
+            "long chats are compacted at 80 % of the context", f"threshold {threshold}")
     t.check(features.get("enable_tool_permissions_auto") is True, "approval gate in auto mode")
 
     a, b = TempUser(admin, "a"), TempUser(admin, "b")

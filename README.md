@@ -82,8 +82,8 @@ adjustments: the module images are built for Vulkan, and the memory check counts
 
 The installation is a base to start from: models, modules, the assistant's soul, the voice and the allow-list are yours
 to change (see Configuration, and each module's notes). A model can come from the Ollama library or straight from Hugging
-Face (`hf.co/user/repo:quantisation`); one of the Qwen 3.5 family gets Ollama's own Qwen 3.5 format rather than the
-file's chat template, which misses some tool calls, and Qwen's recommended sampling.
+Face (`hf.co/user/repo:quantisation`); one of the Qwen 3.5 or Qwen4 family gets Ollama's own format for it rather
+than the file's chat template, which misses some tool calls, and Qwen's recommended sampling.
 
 ## Quick start
 
@@ -166,9 +166,9 @@ modules/<name>/
 | Module | Default implementation | API |
 |---|---|---|
 | `images` | stable-diffusion.cpp server with FLUX 3 Image Klein | OpenAI images |
-| `stt` | NVIDIA Nemotron 3.5 Transcribe, with a custom vocabulary | OpenAI transcriptions |
-| `tts` | Qwen3-TTS (C engine) | OpenAI speech |
-| `ocr` | Apache Tika 4.2 with Tesseract | Tika |
+| `stt` | CrispASR server with Cohere Transcribe 2 Nano, with a custom vocabulary | OpenAI transcriptions |
+| `tts` | CrispASR server with Kyutai Pocket TTS, optionally a cloned voice | OpenAI speech |
+| `ocr` | Apache Tika with Tesseract | Tika |
 | `decision` | llama.cpp server with a decision model, behind the decision adapter | Decisions (adapter) |
 | `workspace` | Open Terminal, one container per person, in a gVisor sandbox | Open Terminal |
 | `home-assistant` | Home Assistant, with its own interface; its MCP server is connected afterwards (below) | MCP |
@@ -246,13 +246,13 @@ especially for commercial use.
 | [Open Terminal](https://github.com/open-webui/open-terminal) | MIT |
 | [Home Assistant](https://github.com/home-assistant/core) | Apache-2.0 |
 | [Squid](https://www.squid-cache.org/) | GPL-2.0 |
-| [qwen3-tts (C engine)](https://github.com/gabriele-mastrapasqua/qwen3-tts) | MIT |
+| [CrispASR](https://github.com/CrispStrobe/CrispASR) | MIT |
 | [ntfy](https://github.com/binwiederhier/ntfy) | Apache-2.0 / GPL-2.0 (dual) |
 | [restic](https://github.com/restic/restic) | BSD-2-Clause |
 | [n8n](https://github.com/n8n-io/n8n) | Sustainable Use License (fair-code, not OSI-approved) |
-| Qwen3-TTS weights | Apache-2.0 |
-| NVIDIA Nemotron 3.5 Transcribe weights | OpenMDW-1.1 |
+| Kyutai Pocket TTS weights | CC-BY-4.0, with Kyutai's use conditions |
+| Cohere Transcribe 2 Nano weights | Apache-2.0 |
 | FLUX 3 Image Klein weights | FLUX Kommunity License |
 | BGE-M3 embeddings | MIT |
-| Decision model weights (default) | depends on the model chosen; the current default is CC BY-NC 4.0 (non-commercial) |
+| Decision model weights (default) | depends on the model chosen; the current default, elephant-1, is MIT and Apache-2.0 |
 | Chat models | depend on the models you pull (e.g. Gemma, Qwen) |

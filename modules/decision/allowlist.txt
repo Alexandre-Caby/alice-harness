@@ -44,19 +44,11 @@ kill_process            pass
 # Open WebUI built-in tools that act outside or keep something: judged
 search_web
 fetch_url
-add_memory
 update_memory
-replace_memory_content
-create_automation
-update_automation
-toggle_automation
-create_calendar_event
-update_calendar_event
 
 # Open WebUI built-in tools that read the person's own data or use this server's own services
 list_knowledge          pass
-list_knowledge_bases    pass
-view_knowledge_file     pass
+view_file               pass
 query_knowledge_files   pass
 query_knowledge_bases   pass
 search_knowledge_files  pass
@@ -66,18 +58,18 @@ search_notes            pass
 search_chats            pass
 search_memories         pass
 list_memories           pass
-recall_memories         pass
-create_tasks            pass
-update_task             pass
+list_memory_paths       pass
+read_memory_path        pass
+search_tasks            pass
+manage_task             pass
+write_todos             pass
 list_automations        pass
+list_calendars          pass
 search_calendar_events  pass
 get_current_timestamp   pass
-calculate_timestamp     pass
 list_chat_files         pass
 query_chat_files        pass
 grep_chat_files         pass
-view_file               pass
 view_chat               pass
 view_note               pass
 generate_image          pass
-edit_image              pass

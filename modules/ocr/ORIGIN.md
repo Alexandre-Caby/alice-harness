@@ -5,7 +5,7 @@ image, on the internal network only. The OCR languages come from `ALICE_OCR_LANG
 
 | Part | Source | License |
 |---|---|---|
-| Server | [Apache Tika](https://github.com/apache/tika) 4.2.0, image `apache/tika:4.2.0-full` pinned by digest | Apache-2.0 |
+| Server | [Apache Tika](https://github.com/apache/tika), `full` image pinned by digest in `versions.lock` | Apache-2.0 |
 | OCR | [Tesseract](https://github.com/tesseract-ocr/tesseract) with its language data | Apache-2.0 |
 
 Measured on the reference machine: a photo of a receipt in 0.4 s, about 1 GB of memory. Without the French model,

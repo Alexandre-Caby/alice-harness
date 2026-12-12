@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""OpenAI-compatible POST /v1/audio/transcriptions in front of NeMo-Speech's chat endpoint.
+"""OpenAI-compatible POST /v1/audio/transcriptions in front of the CrispASR server.
 
 Input is converted to 16 kHz mono WAV. Long audio is cut at silences into pieces of about a minute, transcribed a few
-at a time: one request for a long recording outlasts any sensible timeout. TERMS (reread per request) is passed as
-context terms, so the model spells names it can't guess.
+at a time: one request for a long recording outlasts any sensible timeout. TERMS (reread per request, one term per
+line) is passed as hotwords, so the model favours names it can't guess.
 
-Env: UPSTREAM (http://stt-model:8080), LANGUAGE (English), TERMS (/terms/terms.txt), LISTEN (0.0.0.0:7864).
+Env: UPSTREAM (http://stt-model:8080), LANGUAGE (en), TERMS (/terms/terms.txt), LISTEN (0.0.0.0:7864).
 """
-import base64
 import email.parser
 import email.policy
 import io
@@ -17,25 +16,25 @@ import re
 import subprocess
 import tempfile
 import urllib.request
+import uuid
 import wave
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 UPSTREAM = os.environ.get("UPSTREAM", "http://stt-model:8080").rstrip("/")
-LANGUAGE = os.environ.get("LANGUAGE", "English")
+LANGUAGE = os.environ.get("LANGUAGE", "en")
 TERMS = os.environ.get("TERMS", "/terms/terms.txt")
 LISTEN = os.environ.get("LISTEN", "0.0.0.0:7864")
 MAX_BODY = 100 * 1024 * 1024
 PIECE, SLACK, WORKERS = 60, 15, 4  # seconds per piece, how far to look for a silence, pieces at once
 
 
-def instruction():
+def hotwords():
     try:
-        terms = " ".join(open(TERMS, encoding="utf-8").read().split())
+        lines = open(TERMS, encoding="utf-8").read().splitlines()
     except OSError:
-        terms = ""
-    return (f"Transcribe with punctuation and capitalization. The speech is in {LANGUAGE}."
-            + (f" Context terms: {terms}" if terms else ""))
+        return ""
+    return ",".join(t.strip() for line in lines for t in line.split(",") if t.strip())
 
 
 def to_wav(data):
@@ -86,12 +85,16 @@ def transcribe_all(wav):
 
 
 def transcribe(wav):
-    body = {"model": "salm", "temperature": 0, "messages": [{"role": "user", "content": [
-        {"type": "text", "text": instruction()},
-        {"type": "input_audio", "input_audio": {"data": base64.b64encode(wav).decode(), "format": "wav"}}]}]}
-    req = urllib.request.Request(f"{UPSTREAM}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    boundary = uuid.uuid4().hex
+    fields = {"language": LANGUAGE, "response_format": "json", "hotwords": hotwords()}
+    body = b"".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+                    for k, v in fields.items() if v)
+    body += (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="audio.wav"\r\n'
+             "Content-Type: audio/wav\r\n\r\n").encode() + wav + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(f"{UPSTREAM}/v1/audio/transcriptions", body,
+                                 {"Content-Type": f"multipart/form-data; boundary={boundary}"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        return " ".join(json.load(r)["choices"][0]["message"]["content"].split())
+        return " ".join(json.load(r).get("text", "").split())
 
 
 def audio_part(content_type, body):

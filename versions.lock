@@ -1,9 +1,9 @@
 # Core
-OPENWEBUI_IMAGE=ghcr.io/open-webui/open-webui:v0.13.3@sha256:46b59158e6558eeb980bc828e0f1b30238ad24d82ed84d5e5eda1dab2a082f14
+OPENWEBUI_IMAGE=ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10
 # approval.patch targets this exact upstream file.
-OPENWEBUI_APPROVAL_FILE_SHA256=8d9953f13d5604ae504d559de77632f27eeb40cc5073405123d6c70e04e91513
-OLLAMA_VERSION=0.40.16
-OLLAMA_INSTALL_SHA256=25f64b810b947145095956533e1bdf56eacea2673c55a7e586be4515fc882c9f
+OPENWEBUI_APPROVAL_FILE_SHA256=ca59bc62047a711b2e0a0752077178ea6416e6fbf94ff1a5b4a077b56da70d54
+OLLAMA_VERSION=0.40.22
+OLLAMA_INSTALL_SHA256=17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8
 # Installer UI (charmbracelet/gum, MIT)
 GUM_VERSION=0.17.0
 GUM_SHA256_x86_64=69ee169bd6387331928864e94d47ed01ef649fbfe875baed1bbf27b5377a6fdb
@@ -11,19 +11,21 @@ GUM_SHA256_arm64=b0b9ed95cbf7c8b7073f17b9591811f5c001e33c7cfd066ca83ce8a07c576f9
 
 # Modules
 UBUNTU_IMAGE=ubuntu:24.04@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5
-TIKA_IMAGE=apache/tika:4.2.0-full@sha256:4774eaac44f86cdf648ae7b5a367016eaf6f9052adec31e5cff07cff1a0c6e24
+TIKA_IMAGE=apache/tika:4.3.0-full@sha256:e1355a6497d8250d76e62ec7e71eb9e48f3c6a713b2130a5ca1dd85c61a30aff
 LLAMACPP_SERVER_IMAGE=ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:784bb87c7b22cf8653322f3680f33e1fd013d122d817441d5d2fc6410dee68da
 SDCPP_COMMIT=e41fbcf
-QWEN_TTS_COMMIT=ef339be58a778b062e1c14382347964552eae007
-OPEN_TERMINAL_IMAGE=ghcr.io/open-webui/open-terminal:0.17.8@sha256:e4295cce2c3cc9273e9cba2bfb671576e76532e5217f7f6d833c28f09f823ef9
-HOME_ASSISTANT_IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82
-N8N_IMAGE=docker.n8n.io/n8nio/n8n:2.47.7@sha256:b4b90747b81fcda7e76550c0d3aa7f0f64917a1e9573cff40d6834eaf2e0f8ea
-RESTIC_IMAGE=restic/restic:0.19.1@sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510
-NTFY_IMAGE=binwiederhier/ntfy:v2.37.2@sha256:1875ddcf815c8a3c981d6d78c67a93452d0abba79b1ab9520b1f5f5238902bd7
+# Speech-to-text and text-to-speech engine (MIT).
+CRISPASR_COMMIT=a3dafab7cebd51a34309610ace538211f6b825c3
+# 0.19 lets commands run in a workspace reach Open WebUI as the person (the owui tunnel), around its network isolation.
+OPEN_TERMINAL_IMAGE=ghcr.io/open-webui/open-terminal:0.18.9@sha256:3e73e53ab947d4b35923c75b65e46ec53b7c77a60ee4f80c4804fd8437ee240b
+HOME_ASSISTANT_IMAGE=ghcr.io/home-assistant/home-assistant:2026.12.2@sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d
+N8N_IMAGE=docker.n8n.io/n8nio/n8n:2.50.9@sha256:04712e5f2308a6c102ac7ae8eaa733eafae2ef4270fc2333593da615ec4cc573
+RESTIC_IMAGE=restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+NTFY_IMAGE=binwiederhier/ntfy:v2.38.4@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559
 
 # The decision threshold is calibrated for this exact file.
-DECISION_MODEL_URL=https://huggingface.co/ggml-org/OpenJev-GGUF/resolve/10840f375658dea7afc5ff4711127bca8218b560/OpenJev-Q4_K_M.gguf
-DECISION_MODEL_SHA256=38b512277edaeec6cd251d146bff6d97bc328fa9db19755401d6e9ab1ccbcba5
+DECISION_MODEL_URL=https://huggingface.co/waseigo/elephant-1-decision-GGUF/resolve/6494b79c57cdac75edccf3661889975618175b3b/elephant-1-Q4_K_M.gguf
+DECISION_MODEL_SHA256=5bc2a8f7c707da1680b49a3984a762478733f894eb38c9b4d07babf2f0004b6a
 PYTHON_IMAGE=python:3.12-slim@sha256:c3d81d25b3154142b0b42eb1e61300024426268edeb5b5a26dd7ddf64d9daf28
 
 # Image model files
@@ -35,13 +37,19 @@ IMAGES_VAE_URL=https://huggingface.co/AtomicChat/FLUX-3-Image-Klein-GGUF/resolve
 IMAGES_VAE_SHA256=868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3
 
 # Speech-to-text
-NEMO_SPEECH_COMMIT=536b17a41bef62d2a67a40ed3df61df26a4389fe
-STT_MODEL_URL=https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF/resolve/main/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-AD-IQ4_NL.gguf
-STT_MODEL_SHA256=0c47d4ab6c783e7606ec03714b354fab0b2052027a7ea1991e7e2d3009c345ad
-STT_ENCODER_URL=https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF/resolve/main/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-Encoder-F16.gguf
-STT_ENCODER_SHA256=4221029c8a565c4a80c507ffa760c716e595acf663f9f4273ce69910050e7ba2
+STT_MODEL_URL=https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/e6ea048e799a67d0d41085ccb48d72f34a6aaecb/cohere-transcribe-2-nano-q8_0.gguf
+STT_MODEL_SHA256=190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037
 
-# Text-to-speech
-TTS_MODEL_REPO=Qwen/Qwen3-TTS-12Hz-0.6B-Base
-TTS_MODEL_REVISION=5d83992436eae1d760afd27aff78a71d676296fc
-TTS_MODEL_SHA256=180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6
+# Text-to-speech: one model per language (ALICE_TTS_LANGUAGE). French is Kyutai's 24-layer model.
+TTS_MODEL_URL_ENGLISH=https://huggingface.co/cstr/pocket-tts-GGUF/resolve/d10681033bba2211a03e65a741a7951462b04252/pocket-tts-english-q8_0.gguf
+TTS_MODEL_SHA256_ENGLISH=fc80ece425f647b93174860ef279b877e5ad3454bbba3ec4fc76f535942c12c4
+TTS_MODEL_URL_FRENCH=https://huggingface.co/cstr/pocket-tts-GGUF/resolve/d10681033bba2211a03e65a741a7951462b04252/pocket-tts-french_24l-q8_0.gguf
+TTS_MODEL_SHA256_FRENCH=9fe5ca8c8797c03b83ce081124037cfa9970fc5db92972b57def6ef5f3a31cff
+TTS_MODEL_URL_GERMAN=https://huggingface.co/cstr/pocket-tts-GGUF/resolve/d10681033bba2211a03e65a741a7951462b04252/pocket-tts-german-q8_0.gguf
+TTS_MODEL_SHA256_GERMAN=dfd58f89a443991b2ee538a9e0595a1c41728907a0b086441b0bff99ba7b28c1
+TTS_MODEL_URL_ITALIAN=https://huggingface.co/cstr/pocket-tts-GGUF/resolve/d10681033bba2211a03e65a741a7951462b04252/pocket-tts-italian-q8_0.gguf
+TTS_MODEL_SHA256_ITALIAN=73c36a7e00779fb45b92ab90f613ffe040ee418408990958e69103e6a5820b98
+TTS_MODEL_URL_SPANISH=https://huggingface.co/cstr/pocket-tts-GGUF/resolve/d10681033bba2211a03e65a741a7951462b04252/pocket-tts-spanish-q8_0.gguf
+TTS_MODEL_SHA256_SPANISH=9f53d588fc8564f8aa0de2b8f17493a56b834202bf200744b87d3e0cd8c0dd66
+TTS_MODEL_URL_PORTUGUESE=https://huggingface.co/cstr/pocket-tts-GGUF/resolve/d10681033bba2211a03e65a741a7951462b04252/pocket-tts-portuguese-q8_0.gguf
+TTS_MODEL_SHA256_PORTUGUESE=02f28b603e1e3b2a9c6bf51c93688b151203f387f50f09e89fb02329ab787e81

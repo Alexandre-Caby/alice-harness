@@ -12,7 +12,7 @@ docker run -d --name "$(name images)" --restart unless-stopped \
   --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp --memory 24g --pids-limit 256 "${GPU[@]}" \
   -v "$ALICE_DATA_DIR/images/models:/models:ro" "$(name images):local" \
   --diffusion-model "$m/$(basename "$IMAGES_DIFFUSION_URL")" --llm "$m/$(basename "$IMAGES_TEXT_ENCODER_URL")" \
-  --vae "$m/$(basename "$IMAGES_VAE_URL")" --vae-tiling --steps 4 --seed -1 --cfg-scale 1.0 --sampling-method euler \
+  --vae "$m/$(basename "$IMAGES_VAE_URL")" --vae-tiling --steps 4 --seed -1 --cfg-scale 1.0 --sampling-method euler --params-backend disk \
   --listen-ip 0.0.0.0 --listen-port 7860 >/dev/null
 
 join_workspaces "$(name images)" 60

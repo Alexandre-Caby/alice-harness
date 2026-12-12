@@ -335,7 +335,7 @@ ask_modules() {
   if has stt || has tts; then
     recap
     answers[ALICE_STT_LANGUAGE]=$("$GUM" choose --header "Language people speak to it" --selected "$(value ALICE_STT_LANGUAGE)" \
-      English French German Italian Spanish Portuguese Japanese)
+      English French German Italian Spanish Portuguese)
     answers[ALICE_TTS_LANGUAGE]=${answers[ALICE_STT_LANGUAGE]}
   fi
 }
@@ -364,11 +364,11 @@ fit_check() {
     add "$(gb "$size")"
     [ -s "$(value ALICE_DATA_DIR)/$2/models/$(basename "$1")" ] || dl=$((dl + size))
   }
-  # Measured with GTT per process: decision model file + 4.2 GB, speech-to-text and images about their files.
-  if has decision; then model_file "$DECISION_MODEL_URL" decision; add 4.5; fi
+  # Measured with GTT per process: decision model file + 3.3 GB, speech-to-text and images about their files.
+  if has decision; then model_file "$DECISION_MODEL_URL" decision; add 3.5; fi
   if has images; then for url in "$IMAGES_DIFFUSION_URL" "$IMAGES_TEXT_ENCODER_URL" "$IMAGES_VAE_URL"; do model_file "$url" images; done; fi
-  if has stt; then for url in "$STT_MODEL_URL" "$STT_ENCODER_URL"; do model_file "$url" stt; done; fi
-  for m in tts:2 ocr:1 n8n:0.6 home-assistant:0.6 ntfy:0.1; do if has "${m%%:*}"; then add "${m#*:}"; fi; done
+  if has stt; then model_file "$STT_MODEL_URL" stt; fi
+  for m in tts:1 ocr:1 n8n:0.6 home-assistant:0.6 ntfy:0.1; do if has "${m%%:*}"; then add "${m#*:}"; fi; done
   if has workspace; then add "$(awk -v n="$people" 'BEGIN { print 0.12 * (n > 0 ? n : 1) }')"; fi
   # The embedding model of the document library.
   add 1

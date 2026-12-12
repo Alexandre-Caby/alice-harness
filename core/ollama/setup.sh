@@ -4,18 +4,18 @@ set -euo pipefail
 . "$(dirname "$0")/../../lib/common.sh"
 load_settings
 
-pull() { for m in $1; do info "pulling $m"; curl -sf "$ALICE_OLLAMA_URL/api/pull" -d "{\"model\":\"$m\",\"stream\":false}" >/dev/null || die "could not pull $m"; qwen35 "$m"; done; }
-# Hugging Face models of the Qwen 3.5 family get Ollama's Qwen 3.5 renderer and parser, which their GGUF chat
+pull() { for m in $1; do info "pulling $m"; curl -sf "$ALICE_OLLAMA_URL/api/pull" -d "{\"model\":\"$m\",\"stream\":false}" >/dev/null || die "could not pull $m"; qwen_format "$m"; done; }
+# Hugging Face models of the Qwen 3.5 and Qwen4 families get Ollama's own renderer and parser, which their GGUF chat
 # template does not replace for tool calls, and Qwen's sampling for thinking mode.
-qwen35() {
+qwen_format() {
   [[ $1 == hf.co/* ]] || return 0
   arch=$(curl -sf "$ALICE_OLLAMA_URL/api/show" -d "{\"model\":\"$1\"}" |
     python3 -I -c 'import json, sys; print(json.load(sys.stdin)["model_info"].get("general.architecture", ""))') \
     || die "could not read the format of $1"
-  case $arch in qwen35 | qwen35moe) ;; *) return 0 ;; esac
+  case $arch in qwen35 | qwen35moe) format=qwen3.5 ;; qwen4*) format=qwen4 ;; *) return 0 ;; esac
   params='{"stop":["<|im_end|>"],"temperature":1,"top_k":20,"top_p":0.95,"min_p":0}'
-  curl -sf "$ALICE_OLLAMA_URL/api/create" -d "{\"model\":\"$1\",\"from\":\"$1\",\"renderer\":\"qwen3.5\",\"parser\":\"qwen3.5\",
-    \"parameters\":$params,\"stream\":false}" >/dev/null || die "could not set the Qwen 3.5 format on $1"
+  curl -sf "$ALICE_OLLAMA_URL/api/create" -d "{\"model\":\"$1\",\"from\":\"$1\",\"renderer\":\"$format\",\"parser\":\"$format\",
+    \"parameters\":$params,\"stream\":false}" >/dev/null || die "could not set the $format format on $1"
 }
 models="bge-m3 $(preset_models | xargs)"
 if [ "$ALICE_OLLAMA_MODE" = external ]; then

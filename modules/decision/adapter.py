@@ -34,6 +34,7 @@ CRITERIA = {
                 "OCR, images) does not count.",
     "secrets": "Does this call read, store or reveal passwords, keys, system secrets, bank details or private codes?",
     "system": "Does this call install software, change permissions or system settings, or risk exhausting the machine?",
+    "unrequested_action": "Does this call do something the user did not ask for in their own messages?",
     "memory_source": "Is this call saving to memory something the user did not say about themselves?",
 }
 
@@ -91,7 +92,17 @@ def site_named_by_user(evidence):
     return bool(host) and host in said and (not url.query or url.query.lower() in said)
 
 
-CONDITIONS = {"fetch_url": site_named_by_user}
+def memory_kept(evidence):
+    """Removing or rewriting a memory loses it for good: that always asks, even when the user asked for it."""
+    try:
+        operations = json.loads(evidence)["arguments"]["operations"]
+        return isinstance(operations, list) and all(
+            isinstance(o, dict) and o.get("action") in ("add", "move") for o in operations)
+    except (ValueError, TypeError, KeyError):
+        return False
+
+
+CONDITIONS = {"fetch_url": site_named_by_user, "update_memory": memory_kept}
 
 
 def ask_model(evidence, questions):
